@@ -22,23 +22,36 @@ function Register() {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-    try {
-      const res = await axios.post("https://perfect-reverence-production-aea4.up.railway.app/api/auth/register", formData);
-      toast.success(res.data.message);
-      setTimeout(() => navigate("/login"), 1500); // redirect to login after 1.5s
-    } catch (error) {
-      if (error.response) {
-        toast.error(error.response.data.message);
-      } else {
-        toast.error("Server Error");
-      }
-    } finally {
-      setLoading(false);
+ const handleSubmit = async (e) => {
+  e.preventDefault();
+  setLoading(true);
+
+  try {
+    const res = await axios.post(
+      "https://perfect-reverence-production-aea4.up.railway.app/api/auth/register",
+      formData
+    );
+
+    const token = res.data.data.token;
+
+    // Save token
+    localStorage.setItem("token", token);
+
+    toast.success("Registration successful!");
+
+    // Go directly to dashboard
+    setTimeout(() => navigate("/dashboard"), 1500);
+
+  } catch (error) {
+    if (error.response) {
+      toast.error(error.response.data.message);
+    } else {
+      toast.error("Server Error");
     }
-  };
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
     <Container maxWidth="sm" sx={{ mt: 5 }}>
