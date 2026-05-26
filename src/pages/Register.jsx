@@ -28,26 +28,30 @@ function Register() {
 
   try {
     const res = await axios.post(
-      "https://perfect-reverence-production-aea4.up.railway.app/api/auth/register",
+      "http://localhost:5000/api/auth/register",
       formData
     );
 
+    console.log(res.data);
+
     const token = res.data.data.token;
 
-    // Save token
     localStorage.setItem("token", token);
 
     toast.success("Registration successful!");
 
-    // Go directly to dashboard
     setTimeout(() => navigate("/dashboard"), 1500);
 
   } catch (error) {
+
+    console.log(error.response.data);
+
     if (error.response) {
       toast.error(error.response.data.message);
     } else {
       toast.error("Server Error");
     }
+
   } finally {
     setLoading(false);
   }

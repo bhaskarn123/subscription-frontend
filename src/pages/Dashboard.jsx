@@ -38,7 +38,6 @@ import {
 } from "@mui/material";
 
 function Dashboard() {
-
   const navigate = useNavigate();
 
   const [subscriptions, setSubscriptions] = useState([]);
@@ -60,7 +59,7 @@ function Dashboard() {
   const [openDialog, setOpenDialog] = useState(false);
   const [selectedId, setSelectedId] = useState(null);
 
-  // Fetch subscriptions
+  // FETCH
   const fetchSubscriptions = async () => {
     try {
       const response = await getSubscriptions();
@@ -80,6 +79,7 @@ function Dashboard() {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
+  // SUBMIT
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
@@ -103,10 +103,7 @@ function Dashboard() {
 
       await fetchSubscriptions();
 
-      tableRef.current?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
+      tableRef.current?.scrollIntoView({ behavior: "smooth" });
 
       handleCancelEdit();
 
@@ -118,23 +115,20 @@ function Dashboard() {
     }
   };
 
+  // EDIT
   const handleEdit = (sub) => {
-
     setFormData({
-      plan_name: sub.plan_name,
-      start_date: sub.start_date,
-      end_date: sub.end_date,
-      monthly_cost: sub.monthly_cost,
+      plan_name: sub.name,
+      start_date: sub.startDate?.split("T")[0],
+      end_date: sub.endDate?.split("T")[0],
+      monthly_cost: sub.price,
       status: sub.status,
     });
 
-    setEditId(sub.subscription_id);
+    setEditId(sub._id);
     setIsEditing(true);
 
-    formRef.current?.scrollIntoView({
-      behavior: "smooth",
-      block: "start",
-    });
+    formRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
   const handleCancelEdit = () => {
@@ -154,6 +148,7 @@ function Dashboard() {
     navigate("/login");
   };
 
+  // DELETE
   const handleDeleteClick = (id) => {
     setSelectedId(id);
     setOpenDialog(true);
@@ -162,17 +157,14 @@ function Dashboard() {
   const confirmDelete = async () => {
     try {
       await deleteSubscription(selectedId);
-      toast.success("Subscription deleted successfully");
+      toast.success("Deleted successfully");
 
-      setSubscriptions(
-        subscriptions.filter(sub => sub.subscription_id !== selectedId)
-      );
+      setSubscriptions(subscriptions.filter(sub => sub._id !== selectedId));
 
       setOpenDialog(false);
       setSelectedId(null);
-
-    } catch (error) {
-      toast.error("Error deleting subscription");
+    } catch {
+      toast.error("Delete failed");
     }
   };
 
@@ -181,142 +173,133 @@ function Dashboard() {
     return Math.ceil(diff / (1000 * 60 * 60 * 24));
   };
 
-  const totalSubscriptions = subscriptions.length;
-  const activeSubscriptions = subscriptions.filter(
-    sub => calculateRemainingDays(sub.end_date) > 0
-  ).length;
-
-  const expiredSubscriptions = subscriptions.filter(
-    sub => calculateRemainingDays(sub.end_date) <= 0
-  ).length;
-
-  const totalRevenue = subscriptions.reduce(
-    (sum, sub) => sum + parseFloat(sub.monthly_cost || 0), 0
-  );
-
   return (
     <>
       <AppBar position="static">
         <Toolbar>
-          <Typography variant="h6" sx={{ flexGrow: 1 }}>
+          <Typography sx={{ flexGrow: 1 }}>
             Subscription Management System
           </Typography>
-          <Button color="inherit" onClick={handleLogout}>
-            Logout
-          </Button>
+          <Button color="inherit" onClick={handleLogout}>Logout</Button>
         </Toolbar>
       </AppBar>
 
-      <Container sx={{ mt: 4, pb: 6 }}>
+      <Container sx={{ mt: 4 }}>
 
         {/* FORM */}
         <Card sx={{ mb: 4 }} ref={formRef}>
           <CardContent>
-
-            <Typography variant="h6" gutterBottom>
-              {isEditing ? "Edit Subscription" : "Add New Subscription"}
+            <Typography variant="h6">
+              {isEditing ? "Edit Subscription" : "Add Subscription"}
             </Typography>
 
-            <Box component="form" onSubmit={handleSubmit} sx={{ mt: 2 }}>
+            <Box component="form" onSubmit={handleSubmit}>
+              <Grid container spacing={2} mt={1}>
 
-              <Grid container spacing={2}>
-
-                <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-                  <TextField
-                    fullWidth
-                    label="Plan Name"
+                <Grid item xs={12} md={4}>
+                  <TextField fullWidth label="Plan Name"
                     name="plan_name"
                     value={formData.plan_name}
-                    onChange={handleChange}
-                    required
-                  />
+                    onChange={handleChange} required />
                 </Grid>
 
-                <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-                  <TextField
-                    fullWidth
-                    label="Start Date"
+                <Grid item xs={12} md={4}>
+                  <TextField fullWidth type="date"
                     name="start_date"
-                    type="date"
                     value={formData.start_date}
                     onChange={handleChange}
-                    InputLabelProps={{ shrink: true }}
-                    required
-                  />
+                    InputLabelProps={{ shrink: true }} required />
                 </Grid>
 
-                <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-                  <TextField
-                    fullWidth
-                    label="End Date"
+                <Grid item xs={12} md={4}>
+                  <TextField fullWidth type="date"
                     name="end_date"
-                    type="date"
                     value={formData.end_date}
                     onChange={handleChange}
-                    InputLabelProps={{ shrink: true }}
-                    required
-                  />
+                    InputLabelProps={{ shrink: true }} required />
                 </Grid>
 
-                <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-                  <TextField
-                    fullWidth
-                    label="Monthly Cost"
+                <Grid item xs={12} md={4}>
+                  <TextField fullWidth type="number"
+                    label="Cost"
                     name="monthly_cost"
-                    type="number"
                     value={formData.monthly_cost}
-                    onChange={handleChange}
-                    required
-                  />
+                    onChange={handleChange} required />
                 </Grid>
 
-                <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-                  <TextField
-                    fullWidth
-                    select
-                    label="Status"
+                <Grid item xs={12} md={4}>
+                  <TextField select fullWidth
                     name="status"
                     value={formData.status}
-                    onChange={handleChange}
-                  >
+                    onChange={handleChange}>
                     <MenuItem value="Active">Active</MenuItem>
                     <MenuItem value="Cancelled">Cancelled</MenuItem>
                   </TextField>
                 </Grid>
 
-                <Grid size={{ xs: 12 }}>
-                  <Button
-                    type="submit"
-                    variant="contained"
-                    sx={{ mr: 2 }}
-                    disabled={loading}
-                  >
-                    {isEditing ? "Update Subscription" : "Add Subscription"}
+                <Grid item xs={12}>
+                  <Button type="submit" variant="contained">
+                    {isEditing ? "Update" : "Add"}
                   </Button>
-
-                  {isEditing && (
-                    <Button
-                      variant="outlined"
-                      color="secondary"
-                      onClick={handleCancelEdit}
-                    >
-                      Cancel
-                    </Button>
-                  )}
                 </Grid>
 
               </Grid>
             </Box>
           </CardContent>
         </Card>
+            
+        {/*Cards*/}
+        <Grid container spacing={2} sx={{ mb: 3 }}>
+
+          <Grid item xs={12} md={3}>
+            <Card>
+              <CardContent>
+                <Typography variant="h6">Total</Typography>
+                <Typography variant="h4">{subscriptions.length}</Typography>
+              </CardContent>
+            </Card>
+          </Grid>
+
+          <Grid item xs={12} md={3}>
+            <Card>
+              <CardContent>
+                <Typography variant="h6">Active</Typography>
+                <Typography variant="h4">
+                  {subscriptions.filter(sub => new Date(sub.endDate) > new Date()).length}
+                </Typography>
+              </CardContent>
+            </Card>
+          </Grid>
+
+          <Grid item xs={12} md={3}>
+            <Card>
+              <CardContent>
+                <Typography variant="h6">Expired</Typography>
+                <Typography variant="h4">
+                  {subscriptions.filter(sub => new Date(sub.endDate) <= new Date()).length}
+                </Typography>
+              </CardContent>
+            </Card>
+          </Grid>
+
+          <Grid item xs={12} md={3}>
+            <Card>
+              <CardContent>
+                <Typography variant="h6">Revenue</Typography>
+                <Typography variant="h4">
+                  ₹ {subscriptions.reduce((sum, sub) => sum + Number(sub.price || 0), 0)}
+                </Typography>
+              </CardContent>
+            </Card>
+          </Grid>
+
+        </Grid>
 
         {/* TABLE */}
-        <TableContainer component={Paper} sx={{ mb: 4 }} ref={tableRef}>
+        <TableContainer component={Paper} ref={tableRef}>
           <Table>
-
             <TableHead>
               <TableRow>
-                <TableCell>User Id</TableCell>
                 <TableCell>Plan</TableCell>
                 <TableCell>Start</TableCell>
                 <TableCell>End</TableCell>
@@ -328,89 +311,48 @@ function Dashboard() {
             </TableHead>
 
             <TableBody>
-
               {subscriptions.map(sub => {
-
-                const remainingDays = calculateRemainingDays(sub.end_date);
+                const days = calculateRemainingDays(sub.endDate);
 
                 return (
-                  <TableRow key={sub.subscription_id}>
-
-                    <TableCell>{sub.user_id}</TableCell>
-                    <TableCell>{sub.plan_name}</TableCell>
-                    <TableCell>{new Date(sub.start_date).toLocaleDateString()}</TableCell>
-                    <TableCell>{new Date(sub.end_date).toLocaleDateString()}</TableCell>
-                    <TableCell>₹ {parseFloat(sub.monthly_cost).toFixed(2)}</TableCell>
-                    <TableCell>{remainingDays}</TableCell>
+                  <TableRow key={sub._id}>
+                    <TableCell>{sub.name}</TableCell>
+                    <TableCell>{new Date(sub.startDate).toLocaleDateString()}</TableCell>
+                    <TableCell>{new Date(sub.endDate).toLocaleDateString()}</TableCell>
+                    <TableCell>₹ {sub.price}</TableCell>
+                    <TableCell>{days}</TableCell>
 
                     <TableCell>
                       <Chip
-                        label={remainingDays < 0 ? "Expired" : sub.status}
-                        color={
-                          remainingDays < 0
-                            ? "error"
-                            : sub.status === "Active"
-                            ? "success"
-                            : "warning"
-                        }
+                        label={days < 0 ? "Expired" : sub.status}
+                        color={days < 0 ? "error" : "success"}
                       />
                     </TableCell>
 
                     <TableCell>
-                      <Button
-                        variant="outlined"
-                        size="small"
-                        sx={{ mr: 1 }}
-                        onClick={() => handleEdit(sub)}
-                      >
-                        Edit
-                      </Button>
-
-                      <Button
-                        variant="contained"
-                        color="error"
-                        size="small"
-                        onClick={() => handleDeleteClick(sub.subscription_id)}
-                      >
-                        Delete
-                      </Button>
+                      <Button onClick={() => handleEdit(sub)}>Edit</Button>
+                      <Button color="error" onClick={() => handleDeleteClick(sub._id)}>Delete</Button>
                     </TableCell>
 
                   </TableRow>
                 );
               })}
-
             </TableBody>
+
           </Table>
         </TableContainer>
 
-        {/* DELETE DIALOG */}
-
-        <Dialog open={openDialog} onClose={() => setOpenDialog(false)}>
-
-          <DialogTitle>Confirm Delete</DialogTitle>
-
-          <DialogContent>
-            Are you sure you want to delete this subscription?
-          </DialogContent>
-
+        <Dialog open={openDialog}>
+          <DialogTitle>Delete?</DialogTitle>
           <DialogActions>
-
-            <Button onClick={() => setOpenDialog(false)}>
-              Cancel
-            </Button>
-
-            <Button color="error" onClick={confirmDelete}>
-              Delete
-            </Button>
-
+            <Button onClick={() => setOpenDialog(false)}>Cancel</Button>
+            <Button onClick={confirmDelete}>Delete</Button>
           </DialogActions>
         </Dialog>
 
       </Container>
 
       <ToastContainer />
-
     </>
   );
 }

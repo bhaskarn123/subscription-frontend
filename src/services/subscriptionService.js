@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const API_URL = "https://perfect-reverence-production-aea4.up.railway.app/api/subscriptions";
+const API_URL = "http://localhost:5000/api/subscriptions";
 
 const getToken = () => localStorage.getItem("token");
 

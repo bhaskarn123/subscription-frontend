@@ -26,7 +26,8 @@ function Login() {
     e.preventDefault();
     setLoading(true);
     try {
-      const res = await axios.post("https://perfect-reverence-production-aea4.up.railway.app/api/auth/login", formData);
+      const res = await axios.post("http://localhost:5000/api/auth/login", formData);
+      console.log(res.data);
       localStorage.setItem("token", res.data.data.token);
       toast.success(res.data.message);
       setTimeout(() => navigate("/dashboard"), 1000); // redirect after login
